@@ -112,8 +112,8 @@
   .partcard h3 .who { display: inline-block; background: #2e5a88; color: #fff; border-radius: 8px; padding: 1px 8px; margin-right: 6px; font-size: 16px; }
   /* 文章は縦書き（国語の基本）。よみとく階段と同じ書き方 */
   .vtext { writing-mode: vertical-rl; flex: 1; min-height: 0; overflow: hidden; font-size: 18.5px; line-height: 2.1; align-self: center; }
-  .vtext p { margin: 0 0 0 16px; }
-  .vtext p:last-child { margin-left: 0; }
+  /* 文章は普通の文としてひとつづきに流す（文ごとに区切らない） */
+  .vtext p { margin: 0; }
   .sent { border-radius: 6px; padding: 1px 2px; }
   .evmode .sent { cursor: pointer; }
   .evmode .sent:hover { background: #fff3cf; }
@@ -282,7 +282,9 @@ const FURI = {
   "新聞": "しんぶん", "記事": "きじ", "投書": "とうしょ", "グラフ": "ぐらふ",
   "数字": "すうじ", "主張": "しゅちょう", "裏付": "うらづ",
   "教室": "きょうしつ", "学校": "がっこう", "先生": "せんせい",
-  "学年": "がくねん", "年生": "ねんせい", "国語": "こくご", "算数": "さんすう"
+  "学年": "がくねん", "年生": "ねんせい", "国語": "こくご", "算数": "さんすう",
+  "2人": "ふたり", "答え": "こたえ", "防ぎたい": "ふせぎたい", "起き": "おき",
+  "列": "れつ", "木": "き", "長い": "ながい", "暑く": "あつく", "前": "まえ"
 };
 const FURI_RE = new RegExp(
   Object.keys(FURI).sort((a, b) => b.length - a.length)
@@ -317,12 +319,16 @@ const TEXTS = [{
       "公園に遊具を増やしてほしいです。",
       "遊べる場所が増えれば、もっと多くの子どもが楽しめるからです。",
       "今の公園は遊具が少なく、順番を待つことが多いです。",
+      "休みの日には、ブランコの前に長い列ができます。",
+      "小さい子は、遊べる遊具がとくに少ないです。",
       "新しい遊具があれば、友だちと一緒に、いろいろな遊びができます。"
     ] },
     { label: "Bさんの意見", who: "B", sentences: [
       "公園には木陰を増やしてほしいです。",
       "夏の暑い日でも、安心して過ごせる場所が必要だからです。",
       "夏になると、公園のベンチは日差しが強くて座れません。",
+      "お年寄りは、暑い日に公園へ来るのをあきらめることもあります。",
+      "木が少ないと、公園全体が暑くなってしまいます。",
       "木陰があれば、小さい子やお年寄りも安心して休めます。"
     ] }
   ],
@@ -356,10 +362,10 @@ function show(id) {
 function partsHTML(t) {
   return t.parts.map((p, pi) =>
     '<div class="card partcard" data-part="' + pi + '"><h3><span class="who">' + p.who + '</span>' + rubify(p.label) + "</h3>" +
-    '<div class="vtext">' +
+    '<div class="vtext"><p>' +
     p.sentences.map((s, si) =>
-      '<p><span class="sent" data-part="' + pi + '" data-si="' + si + '">' + rubify(s) + "</span></p>"
-    ).join("") + "</div></div>"
+      '<span class="sent" data-part="' + pi + '" data-si="' + si + '">' + rubify(s) + "</span>"
+    ).join("") + "</p></div></div>"
   ).join("");
 }
 function renderTexts(t) { $("textsGrid").innerHTML = partsHTML(t); }
