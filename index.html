@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>読み解き羅針盤｜5・6年生 国語 読むこと</title>
+<link rel="stylesheet" href="https://tt-sensei.github.io/edu-effects/css/edu-effects-library.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+    background: #fdf6ec; color: #33505e; overflow-x: hidden;
+  }
+  ruby rt { font-size: .5em; color: #7a97a5; font-weight: 600; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 22px; background: #fffdf8; border-bottom: 2px solid #f0e3cb;
+    position: sticky; top: 0; z-index: 30;
+  }
+  .ttl { line-height: 1.15; }
+  .ttl b { font-size: 27px; color: #2e5a88; letter-spacing: .04em; }
+  .ttl small { display: block; font-size: 13px; color: #7a97a5; font-weight: 700; margin-top: 2px; }
+  .hbtns { display: flex; gap: 8px; }
+  .hbtn {
+    border: 2px solid #2e5a88; background: #fff; color: #2e5a88; border-radius: 999px;
+    font-size: 14px; font-weight: 800; padding: 7px 14px; cursor: pointer; font-family: inherit;
+  }
+  .hbtn.off { border-color: #c9d4d9; color: #9db2ba; }
+  main { max-width: 1180px; margin: 0 auto; padding: 14px 18px 26px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card { background: #fff; border-radius: 18px; box-shadow: 0 2px 10px rgba(90, 70, 30, .07); }
+  /* ---------- ホーム ---------- */
+  .hero { display: flex; gap: 18px; align-items: center; padding: 16px 20px; margin-bottom: 14px; }
+  .hero img { width: 300px; height: 200px; object-fit: cover; border-radius: 14px; flex: 0 0 auto; }
+  .hero h2 { font-size: 24px; color: #2e5a88; margin-bottom: 8px; }
+  .hero p { font-size: 15.5px; line-height: 1.65; }
+  .tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .tcard { padding: 14px 16px; cursor: pointer; border: 2px solid transparent; text-align: left; font-family: inherit; width: 100%; }
+  .tcard:hover { border-color: #9fc4d4; }
+  .kind { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-bottom: 7px; }
+  .kind.kurabe { background: #dbe9f7; color: #2e5a88; }
+  .kind.soon { background: #eef0f1; color: #7a97a5; }
+  .tcard h3 { font-size: 18.5px; color: #33505e; margin-bottom: 5px; }
+  .tcard .meta { font-size: 13px; color: #7a97a5; font-weight: 700; }
+  .tcard .done { color: #2e5a88; font-weight: 800; }
+  .tcard:disabled { cursor: default; opacity: .75; }
+  .entries { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .entry { padding: 14px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; border: 2px solid transparent; font-family: inherit; text-align: left; width: 100%; background: #fff; border-radius: 18px; box-shadow: 0 2px 10px rgba(90,70,30,.07); }
+  .entry:hover { border-color: #9fc4d4; }
+  .entry b { font-size: 18px; display: block; margin-bottom: 3px; }
+  .entry small { font-size: 13px; color: #7a97a5; font-weight: 700; }
+  .entry .num { font-size: 30px; font-weight: 800; color: #2e5a88; }
+  .entry .arrow { font-size: 24px; color: #2e5a88; font-weight: 800; }
+  .coming { margin-top: 12px; padding: 12px 18px; font-size: 14px; line-height: 1.7; color: #7a97a5; font-weight: 700; }
+  /* ---------- 読む・解く画面 ---------- */
+  .backbtn { background: none; border: none; color: #2e5a88; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 10px; font-family: inherit; }
+  body.playing header { display: none; }
+  body.playing footer { display: none; }
+  body.playing main { padding-bottom: 12px; }
+  .playtop { display: flex; justify-content: space-between; align-items: flex-start; }
+  .playtop .backbtn { margin-bottom: 10px; }
+  .playtgl { display: flex; gap: 8px; }
+  .playtgl .hbtn { font-size: 13px; padding: 6px 13px; }
+  .bigbtn {
+    display: block; margin: 0 auto; background: #2e5a88; color: #fff; border: none; cursor: pointer;
+    font-size: 19px; font-weight: 800; padding: 14px 44px; border-radius: 999px; font-family: inherit;
+    box-shadow: 0 4px 0 #22436a;
+  }
+  .bigbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #22436a; }
+  .bigbtn.sub { background: #fff; color: #2e5a88; border: 2px solid #2e5a88; box-shadow: none; }
+  /* 解く画面：左に問題、右にA・Bの文章を並べる（見比べやすさ最優先） */
+  .playgrid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .qcol { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .guide { display: flex; gap: 10px; align-items: center; padding: 8px 13px; }
+  .guide img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #eef3f6; flex: 0 0 auto; }
+  .guide p { font-size: 14px; line-height: 1.55; font-weight: 700; }
+  .qcard { padding: 16px 17px; }
+  #introCard, #qCard { flex: 1; min-height: 0; }
+  #qCard { display: flex; flex-direction: column; }
+  .qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .qprog { font-size: 13px; color: #9db2ba; font-weight: 800; }
+  .qtype { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #e3edf7; color: #2e5a88; }
+  /* もんだい文も縦書き（よみとく階段と同じ）。残りの高さに合わせて段が増える */
+  .qtext { writing-mode: vertical-rl; flex: 1; min-height: 0; overflow: auto; font-size: 17.5px; font-weight: 800; line-height: 1.6; margin-bottom: 12px; }
+  .introtext { font-size: 14.5px; line-height: 1.7; margin-bottom: 16px; }
+  /* 選択肢も縦書き（よみとく階段と同じ）。右から1番目・2番目…と並ぶ */
+  .choices { display: flex; flex-direction: row-reverse; gap: 9px; align-items: stretch; max-height: 250px; }
+  .choice {
+    writing-mode: vertical-rl; flex: 1 1 0; text-align: start; overflow: auto;
+    font-size: 16px; font-weight: 700; padding: 10px 8px; border-radius: 13px;
+    border: 2px solid #d8e6e2; background: #fff; cursor: pointer; font-family: inherit; color: #33505e; line-height: 1.5;
+  }
+  .choice:hover { border-color: #2e5a88; }
+  .choice.picked { border-color: #e8a13a; background: #fff6e6; }
+  .choice.right { border-color: #2e9e62; background: #e9f9ef; }
+  .choice.wrong { border-color: #d96a5a; background: #fdecea; }
+  .choice:disabled { cursor: default; opacity: .92; }
+  .feedback { display: none; padding: 14px 18px; }
+  .feedback.show { display: block; }
+  .feedback .res { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .feedback .res.ok { color: #2e9e62; }
+  .feedback .res.ng { color: #d96a5a; }
+  .feedback .exp { font-size: 15.5px; line-height: 1.65; margin-bottom: 12px; }
+  #qCard .feedback { background: #fff8e6; border: 2px solid #f0d48a; border-radius: 14px; box-shadow: none; max-height: 210px; overflow: auto; }
+  /* 右側：A・Bの文章カード */
+  .textscol { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
+  .textsgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; flex: 1; min-height: 0; }
+  .partcard { padding: 20px 22px; display: flex; flex-direction: column; }
+  .partcard h3 { font-size: 18px; color: #2e5a88; margin-bottom: 12px; }
+  .partcard h3 .who { display: inline-block; background: #2e5a88; color: #fff; border-radius: 8px; padding: 1px 8px; margin-right: 6px; font-size: 16px; }
+  /* 文章は縦書き（国語の基本）。よみとく階段と同じ書き方 */
+  .vtext { writing-mode: vertical-rl; flex: 1; min-height: 0; overflow: hidden; font-size: 18.5px; line-height: 2.1; align-self: center; }
+  .vtext p { margin: 0 0 0 16px; }
+  .vtext p:last-child { margin-left: 0; }
+  .sent { border-radius: 6px; padding: 1px 2px; }
+  .evmode .sent { cursor: pointer; }
+  .evmode .sent:hover { background: #fff3cf; }
+  .sent.picked { background: #ffe1a8; }
+  .sent.right { background: #cdeeda; }
+  .sent.wrong { background: #fbd9d3; }
+  .textsnote { padding: 10px 16px; font-size: 13.5px; line-height: 1.6; color: #7a97a5; font-weight: 700; }
+  /* ---------- 結果・記録 ---------- */
+  .resultcard { padding: 30px; text-align: center; }
+  .resultcard img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: #eef3f6; }
+  .resultcard h2 { font-size: 25px; color: #2e5a88; margin: 12px 0 6px; }
+  .resultcard .score { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .resultcard p { font-size: 15.5px; line-height: 1.7; margin-bottom: 18px; }
+  .btnrow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .reccard { padding: 18px 22px; margin-bottom: 12px; }
+  .reccard h3 { font-size: 18px; color: #2e5a88; margin-bottom: 10px; }
+  .recrow { display: flex; justify-content: space-between; padding: 8px 2px; border-bottom: 1px dashed #e3d9c4; font-size: 16px; }
+  .recrow:last-child { border-bottom: none; }
+  .recrow .st { font-weight: 800; color: #2e5a88; }
+  .empty { text-align: center; padding: 26px; font-size: 16.5px; font-weight: 700; color: #7a97a5; }
+  footer { text-align: center; font-size: 12px; color: #a9bcc2; padding: 4px 20px 18px; line-height: 1.7; }
+  @media (min-width: 901px) { .playgrid { height: calc(100vh - 64px); align-items: stretch; } }
+  @media (max-width: 900px) {
+    .tgrid { grid-template-columns: 1fr 1fr; }
+    .playgrid { grid-template-columns: 1fr; }
+    .textsgrid { grid-template-columns: 1fr; }
+    .vtext { height: 440px; flex: none; }
+    .hero { flex-direction: column; }
+    .hero img { width: 100%; height: 190px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl"><b>読み解き羅針盤</b><small>5・6年生　国語　読むこと</small></div>
+  <div class="hbtns">
+    <button class="hbtn" id="soundBtn" type="button">音：ON</button>
+  </div>
+</header>
+<main>
+  <!-- ホーム -->
+  <section class="screen active" id="screen-home">
+    <div class="card hero">
+      <img src="assets/hero.webp" alt="考えを交流する2人組">
+      <div>
+        <h2>2つの文章をくらべて、自分で考えよう</h2>
+        <p>1つの文章だけでは分からないことも、2つをくらべると見えてきます。共通するところ、ちがうところ、事実と意見のちがい。答えの根拠になる文を本文からタップで示しながら、読む力を一段上に引き上げていきましょう。</p>
+      </div>
+    </div>
+    <div class="tgrid" id="textGrid"></div>
+    <div class="entries">
+      <button class="entry" type="button" id="tokkunEntry">
+        <span><b>とっくん（まちがい直し）</b><small>まちがえた問題を、もう一度たしかめます</small></span>
+        <span class="num" id="tokkunCount">0</span>
+      </button>
+      <button class="entry" type="button" id="recordsEntry">
+        <span><b>学習の記録</b><small>読んだ文と、自力でできた問題</small></span>
+        <span class="arrow">→</span>
+      </button>
+    </div>
+    <div class="card coming">これから増えるモード：しゅるい・もくてき ／ ようやくえらび ／ かんがえをかく</div>
+  </section>
+
+  <!-- 読む・解く画面（文章は動かさず、左にもんだいが出る） -->
+  <section class="screen" id="screen-play">
+    <div class="playtop">
+      <button class="backbtn" type="button" id="playBack">← もどる</button>
+      <div class="playtgl">
+        <button class="hbtn" id="soundBtn2" type="button">音：ON</button>
+      </div>
+    </div>
+    <div class="playgrid">
+      <div class="qcol">
+        <div class="card guide">
+          <img id="guideImg" src="https://tt-sensei.github.io/navi-character-/assets/web/characters/nami/expressions/01-normal-smile.webp" alt="なみ" onerror="this.style.visibility='hidden'">
+          <p id="guideLine">まずは読んでみましょう。</p>
+        </div>
+        <div class="card qcard" id="introCard">
+          <div class="qtext">まずは読んでみましょう</div>
+          <p class="introtext">AさんとBさん、2人の意見をくらべてみましょう。文章を読み終わったら、下のボタンを押してね。もんだいは、ここ（左側）に出ます。文章はそのまま動かないので、見ながら考えられます。</p>
+          <button class="bigbtn" type="button" id="toQuiz">もんだいへ すすむ</button>
+        </div>
+        <div class="card qcard" id="qCard" style="display:none">
+          <div class="qhead"><span class="qprog" id="qProg"></span><span class="qtype" id="qType"></span></div>
+          <div class="qtext" id="qText"></div>
+          <div class="choices" id="qChoices"></div>
+          <div class="feedback" id="feedback">
+            <div class="res" id="fbRes"></div>
+            <div class="exp" id="fbExp"></div>
+            <button class="bigbtn" type="button" id="fbNext">つぎへ</button>
+          </div>
+        </div>
+      </div>
+      <div class="textscol">
+        <div class="textsgrid" id="textsGrid"></div>
+        <div class="card textsnote">AさんとBさんの意見を、見くらべながら読もう。根拠になる文は、タップすると色がつくよ。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen" id="screen-result">
+    <div class="card resultcard">
+      <img id="resultImg" src="https://tt-sensei.github.io/navi-character-/assets/web/characters/nami/expressions/08-celebrating.webp" alt="なみ" onerror="this.style.visibility='hidden'">
+      <h2 id="resultTitle">おつかれさま！</h2>
+      <div class="score" id="resultScore"></div>
+      <p id="resultMsg"></p>
+      <div class="btnrow">
+        <button class="bigbtn" type="button" id="resultHome">ホームへ もどる</button>
+        <button class="bigbtn sub" type="button" id="resultRecords">学習の記録を 見る</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 記録 -->
+  <section class="screen" id="screen-records">
+    <button class="backbtn" type="button" id="recBack">← もどる</button>
+    <div id="recBody"></div>
+  </section>
+</main>
+<footer>文章と問題は、すべてTT-senseiのオリジナルです。記録は、この端末の中にだけ保存されます。</footer>
+<script src="https://tt-sensei.github.io/edu-effects/js/edu-effects.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = { mistakes: "rashinban.mistakes.v1", stats: "rashinban.stats.v1", settings: "rashinban.settings.v1" };
+function loadJSON(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+let mistakes = loadJSON(KEY.mistakes, []);   // [{textId, qq}]
+let stats = loadJSON(KEY.stats, { texts: {}, totalSelf: 0, totalDone: 0 });
+let settings = Object.assign({ sound: true }, loadJSON(KEY.settings, {}));
+
+/* 音（sounds-recipe-。読み込めなくても学習は続ける） */
+let soundMod = null, audioCtx = null;
+import("https://tt-sensei.github.io/sounds-recipe-/sounds.js").then(m => { soundMod = m; }).catch(() => { });
+function play(id) {
+  if (!settings.sound || !soundMod) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    soundMod.playSound(audioCtx, id, 0.5);
+  } catch (e) { }
+}
+
+/* ふりがな（辞書方式・常時オン。固定読み辞書・最長一致） */
+const FURI = {
+  "公園": "こうえん", "遊具": "ゆうぐ", "増やして": "ふやして", "増えれば": "ふえれば",
+  "場所": "ばしょ", "多く": "おおく", "子ども": "こども", "楽しめる": "たのしめる",
+  "木陰": "こかげ", "夏": "なつ", "暑い": "あつい", "暑さ": "あつさ", "安心": "あんしん",
+  "今": "いま", "少なく": "すくなく", "順番": "じゅんばん", "待つ": "まつ", "多い": "おおい",
+  "新しい": "あたらしい", "友だち": "ともだち", "一緒": "いっしょ", "遊び": "あそび",
+  "日差し": "ひざし", "強く": "つよく", "座": "すわ", "小さい": "ちいさい",
+  "お年寄り": "おとしより", "休": "やす",
+  "過ごせる": "すごせる", "過ごしやすく": "すごしやすく", "必要": "ひつよう",
+  "利用": "りよう", "共通": "きょうつう", "考え": "かんがえ", "事実": "じじつ",
+  "意見": "いけん", "理由": "りゆう", "判断": "はんだん", "根拠": "こんきょ",
+  "文章": "ぶんしょう", "資料": "しりょう", "比較": "ひかく", "違い": "ちがい",
+  "予想": "よそう", "確かめられる": "たしかめられる", "確かめ": "たしかめ",
+  "学習": "がくしゅう", "記録": "きろく", "自力": "じりき", "問題": "もんだい",
+  "間違": "まちが", "克服": "こくふく", "読む": "よむ", "読んで": "よんで",
+  "読んだ": "よんだ", "見くらべ": "みくらべ", "見えて": "みえて",
+  "段落": "だんらく", "要約": "ようやく", "種類": "しゅるい", "目的": "もくてき",
+  "情報": "じょうほう", "確かさ": "たしかさ", "伝え": "つたえ", "書き手": "かきて",
+  "同じ": "おなじ", "出来事": "できごと", "全体": "ぜんたい", "一番": "いちばん",
+  "言いたい": "いいたい", "伝えたい": "つたえたい", "自分": "じぶん", "相手": "あいて",
+  "新聞": "しんぶん", "記事": "きじ", "投書": "とうしょ", "グラフ": "ぐらふ",
+  "数字": "すうじ", "主張": "しゅちょう", "裏付": "うらづ",
+  "教室": "きょうしつ", "学校": "がっこう", "先生": "せんせい",
+  "学年": "がくねん", "年生": "ねんせい", "国語": "こくご", "算数": "さんすう"
+};
+const FURI_RE = new RegExp(
+  Object.keys(FURI).sort((a, b) => b.length - a.length)
+    .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+function R(s) { return String(s).replace(FURI_RE, m => "<ruby>" + m + "<rt>" + FURI[m] + "</rt></ruby>"); }
+function plain(s) { return String(s); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function rubify(s) { return R(esc(s)); }
+
+/* ガイド（なみ） */
+const FACE = {
+  normal: "https://tt-sensei.github.io/navi-character-/assets/web/characters/nami/expressions/01-normal-smile.webp",
+  happy: "https://tt-sensei.github.io/navi-character-/assets/web/characters/nami/expressions/02-happy.webp",
+  think: "https://tt-sensei.github.io/navi-character-/assets/web/characters/nami/expressions/03-thinking.webp",
+  celeb: "https://tt-sensei.github.io/navi-character-/assets/web/characters/nami/expressions/08-celebrating.webp"
+};
+function setGuide(face, line) {
+  const img = $("guideImg");
+  img.style.visibility = "visible";
+  img.src = FACE[face] || FACE.normal;
+  $("guideLine").textContent = line;
+}
+
+/* データ（試作1本。くらべ読み「公園の利用について」） */
+const TEXTS = [{
+  id: "kurabe-koen",
+  grade: 5,
+  kind: "くらべ読み",
+  title: "公園の利用について",
+  parts: [
+    { label: "Aさんの意見", who: "A", sentences: [
+      "公園に遊具を増やしてほしいです。",
+      "遊べる場所が増えれば、もっと多くの子どもが楽しめるからです。",
+      "今の公園は遊具が少なく、順番を待つことが多いです。",
+      "新しい遊具があれば、友だちと一緒に、いろいろな遊びができます。"
+    ] },
+    { label: "Bさんの意見", who: "B", sentences: [
+      "公園には木陰を増やしてほしいです。",
+      "夏の暑い日でも、安心して過ごせる場所が必要だからです。",
+      "夏になると、公園のベンチは日差しが強くて座れません。",
+      "木陰があれば、小さい子やお年寄りも安心して休めます。"
+    ] }
+  ],
+  questions: [
+    { type: "choice", q: "2人に共通している考えは、どれでしょう。",
+      choices: ["公園をもっと利用しやすくしたい", "遊具を増やしたい", "夏の暑さを防ぎたい"],
+      answer: "公園をもっと利用しやすくしたい",
+      explain: "Aさんは遊具、Bさんは木陰と、ほしいものはちがう。でも、どちらも「公園で過ごしやすくしたい」という考えだよ。" },
+    { type: "evidence2", q: "Q1の答えは、AさんとBさんの文章のどこから分かるかな。根拠になる文を2つタップしてね。",
+      evidence: [{ part: 0, si: 1 }, { part: 1, si: 1 }],
+      explain: "Aさんは「もっと多くの子どもが楽しめる」、Bさんは「安心して過ごせる場所が必要」と書いているよ。2つをつなげると、共通の考えが見えてくるね。" },
+    { type: "choice", q: "「遊べる場所が増えれば、もっと多くの子どもが楽しめる」は、事実ですか、それともAさんの意見・考えですか。",
+      choices: ["事実", "Aさんの意見・考え", "Bさんの意見・考え"],
+      answer: "Aさんの意見・考え",
+      explain: "「〜すれば、〜なる」は、まだ起きていないことの予想。Aさんの考えだよ。事実は、確かめられることだよ。" }
+  ]
+}];
+const TYPE_LABEL = { choice: "えらぶ", evidence2: "根拠さがし" };
+
+let curText = null;
+let session = null;   // {items:[{text,q}], idx, self, mode:'normal'|'tokkun', textId}
+let phase = "answer"; // answer | evidence2 | done
+let curItem = null;
+let pickedEvidence = null; // Set of "part:si"
+
+function show(id) {
+  document.body.classList.toggle("playing", id === "screen-play");
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0, 0);
+}
+function partsHTML(t) {
+  return t.parts.map((p, pi) =>
+    '<div class="card partcard" data-part="' + pi + '"><h3><span class="who">' + p.who + '</span>' + rubify(p.label) + "</h3>" +
+    '<div class="vtext">' +
+    p.sentences.map((s, si) =>
+      '<p><span class="sent" data-part="' + pi + '" data-si="' + si + '">' + rubify(s) + "</span></p>"
+    ).join("") + "</div></div>"
+  ).join("");
+}
+function renderTexts(t) { $("textsGrid").innerHTML = partsHTML(t); }
+
+/* ホーム */
+function renderHome() {
+  const grid = $("textGrid");
+  grid.innerHTML = "";
+  TEXTS.forEach(t => {
+    const st = stats.texts[t.id];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card tcard";
+    btn.innerHTML = '<span class="kind kurabe">' + t.kind + "</span>" +
+      "<h3>" + rubify(t.title) + '</h3><div class="meta">もんだいは ' + t.questions.length + "つ　" + t.grade + "年生" +
+      (st ? '　<span class="done">自力でできた ' + st.self + " / " + t.questions.length + "</span>" : "") + "</div>";
+    btn.addEventListener("click", () => { play("click"); openPlay(t); });
+    grid.appendChild(btn);
+  });
+  $("tokkunCount").textContent = mistakes.length;
+}
+
+/* 読む・解く画面（文章は固定、左にもんだいが出る） */
+function openPlay(t) {
+  curText = t;
+  session = null;
+  phase = "answer";
+  renderTexts(t);
+  $("introCard").style.display = "block";
+  $("qCard").style.display = "none";
+  $("feedback").classList.remove("show");
+  setGuide("normal", "まずは読んでみましょう。AさんとBさん、2人の意見をくらべてみよう。");
+  show("screen-play");
+}
+$("playBack").addEventListener("click", () => { play("click"); session = null; show("screen-home"); renderHome(); });
+$("toQuiz").addEventListener("click", () => { play("decide"); startSession(curText, "normal"); });
+
+/* セッション（Q2はQ1の答えをふまえるため、順番は固定する） */
+function startSession(text, mode) {
+  const items = text.questions.map(q => ({ text, q }));
+  session = { items, idx: 0, self: 0, mode, textId: text.id };
+  $("introCard").style.display = "none";
+  $("qCard").style.display = "flex";
+  renderQuestion();
+}
+function startTokkun() {
+  if (!mistakes.length) return;
+  const items = [];
+  mistakes.forEach(m => {
+    const t = TEXTS.find(x => x.id === m.textId);
+    if (!t) return;
+    const q = t.questions.find(x => plain(x.q) === m.qq);
+    if (q) items.push({ text: t, q });
+  });
+  if (!items.length) { mistakes = []; saveJSON(KEY.mistakes, mistakes); renderHome(); return; }
+  session = { items, idx: 0, self: 0, mode: "tokkun", textId: null };
+  $("introCard").style.display = "none";
+  $("qCard").style.display = "flex";
+  show("screen-play");
+  renderQuestion();
+}
+$("tokkunEntry").addEventListener("click", () => { if (mistakes.length) { play("decide"); startTokkun(); } });
+
+/* 縦書き：あふれる場合は文字を少しずつ小さくして、スクロールなしで収める（よみとく階段と同じ考え方） */
+function fitVertical(el, len, base, min, ratio) {
+  if (!el || !len) return;
+  let fs = base;
+  el.style.fontSize = fs + "px";
+  const cs = getComputedStyle(el);
+  const padH = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const padW = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  while (fs > min) {
+    const pitch = fs * ratio;
+    const innerH = el.clientHeight - padH, innerW = el.clientWidth - padW;
+    if (innerH <= 0 || innerW <= 0) break;
+    const perCol = Math.max(1, Math.floor(innerH / pitch));
+    const cols = Math.ceil(len / perCol);
+    if (cols * pitch <= innerW - 2) break;
+    fs -= 0.5;
+    el.style.fontSize = fs + "px";
+  }
+}
+
+function renderQuestion() {
+  const it = session.items[session.idx];
+  curItem = it;
+  phase = "answer";
+  pickedEvidence = new Set();
+  const t = it.text, q = it.q;
+  renderTexts(t);
+  $("qProg").textContent = "もんだい " + (session.idx + 1) + " / " + session.items.length;
+  $("qType").textContent = TYPE_LABEL[q.type] || "";
+  $("qText").innerHTML = rubify(q.q);
+  $("feedback").classList.remove("show");
+  const ch = $("qChoices");
+  ch.innerHTML = "";
+  if (q.type === "evidence2") {
+    phase = "evidence2";
+    document.querySelectorAll("#textsGrid .sent").forEach(sp => sp.addEventListener("click", onSentTap));
+    document.querySelectorAll("#textsGrid .partcard").forEach(c => c.classList.add("evmode"));
+    setGuide("think", "根拠になる文を2つタップしてね。AさんとBさん、両方からさがしてね。");
+  } else {
+    setGuide("normal", "よく読んで、考えてみよう。");
+    q.choices.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.innerHTML = rubify(c);
+      b.dataset.value = plain(c);
+      b.addEventListener("click", () => pickChoice(b, c));
+      ch.appendChild(b);
+      fitVertical(b, plain(c).length, 16, 12, 1.5);
+    });
+  }
+}
+function markMistake(it) {
+  const key = plain(it.q.q);
+  if (!mistakes.some(m => m.textId === it.text.id && m.qq === key)) {
+    mistakes.push({ textId: it.text.id, qq: key });
+    saveJSON(KEY.mistakes, mistakes);
+  }
+}
+function clearMistake(it) {
+  const key = plain(it.q.q);
+  mistakes = mistakes.filter(m => !(m.textId === it.text.id && m.qq === key));
+  saveJSON(KEY.mistakes, mistakes);
+}
+function finishQuestion(selfPowered) {
+  phase = "done";
+  const it = curItem;
+  if (selfPowered) {
+    session.self++;
+    if (session.mode === "tokkun") clearMistake(it);
+  } else if (session.mode === "normal") {
+    markMistake(it);
+  }
+  document.querySelectorAll("#qChoices .choice").forEach(b => { b.disabled = true; });
+  document.querySelectorAll("#textsGrid .partcard").forEach(c => c.classList.remove("evmode"));
+  $("fbNext").textContent = session.idx + 1 >= session.items.length ? "けっかを見る" : "つぎへ";
+  $("feedback").classList.add("show");
+}
+function showFeedback(ok) {
+  $("fbRes").textContent = ok ? "よくできました！" : "ざんねん、まちがいです";
+  $("fbRes").className = "res " + (ok ? "ok" : "ng");
+  $("fbExp").innerHTML = rubify(curItem.q.explain || "");
+}
+function pickChoice(btn, choice) {
+  if (phase !== "answer") return;
+  const q = curItem.q;
+  document.querySelectorAll("#qChoices .choice").forEach(b => b.classList.remove("picked"));
+  btn.classList.add("picked");
+  if (plain(choice) === plain(q.answer)) {
+    play("correct");
+    btn.classList.add("right");
+    setGuide("happy", "そのとおり！");
+    showFeedback(true);
+    finishQuestion(true);
+  } else {
+    play("wrong");
+    btn.classList.add("wrong");
+    document.querySelectorAll("#qChoices .choice").forEach(b => {
+      if (plain(b.textContent) === plain(q.answer)) b.classList.add("right");
+    });
+    setGuide("think", "本文をもう一度見てみよう。");
+    showFeedback(false);
+    finishQuestion(false);
+  }
+}
+function onSentTap(e) {
+  if (phase !== "evidence2") return;
+  const sp = e.currentTarget;
+  const key = sp.dataset.part + ":" + sp.dataset.si;
+  if (pickedEvidence.has(key)) return;
+  const q = curItem.q;
+  const isEv = q.evidence.some(ev => ev.part === Number(sp.dataset.part) && ev.si === Number(sp.dataset.si));
+  if (isEv) {
+    play("correct");
+    sp.classList.add("right");
+    pickedEvidence.add(key);
+    if (pickedEvidence.size >= q.evidence.length) {
+      setGuide("happy", "その文だね。根拠が見つけられた！");
+      showFeedback(true);
+      finishQuestion(true);
+    } else {
+      setGuide("happy", "その文だね。あとひとつ、あるよ。");
+    }
+  } else {
+    play("wrong");
+    sp.classList.add("wrong");
+    q.evidence.forEach(ev => {
+      const right = document.querySelector('#textsGrid .sent[data-part="' + ev.part + '"][data-si="' + ev.si + '"]');
+      if (right) right.classList.add("right");
+    });
+    setGuide("think", "答えが書いてあるのは、色がついた文だよ。");
+    showFeedback(false);
+    finishQuestion(false);
+  }
+}
+$("fbNext").addEventListener("click", () => {
+  play("click");
+  session.idx++;
+  if (session.idx >= session.items.length) finishSession();
+  else renderQuestion();
+});
+function finishSession() {
+  const total = session.items.length;
+  if (session.mode === "normal" && session.textId) {
+    const prev = stats.texts[session.textId] || { self: 0, plays: 0 };
+    stats.texts[session.textId] = { self: Math.max(prev.self, session.self), plays: prev.plays + 1 };
+    stats.totalSelf = Object.values(stats.texts).reduce((a, t) => a + (t.self || 0), 0);
+    stats.totalDone += total;
+    saveJSON(KEY.stats, stats);
+  }
+  $("resultScore").textContent = "自力でできた問題：" + session.self + " / " + total;
+  $("resultMsg").textContent = session.mode === "tokkun"
+    ? (mistakes.length ? "とっくん、おつかれさま。まちがいは あと " + mistakes.length + " つ残っています。" : "とっくん完了！まちがえた問題を、ぜんぶ克服しました。")
+    : (session.self === total ? "全部、自力でできました。すごい！" : "おつかれさま。まちがえた問題は「とっくん」で、もう一度たしかめられます。");
+  show("screen-result");
+  play("clear");
+  try { if (window.EduEffects) EduEffects.confetti(document.body, 60); } catch (e) { }
+  session = null;
+}
+$("resultHome").addEventListener("click", () => { play("click"); show("screen-home"); renderHome(); });
+$("resultRecords").addEventListener("click", () => { play("click"); renderRecords(); show("screen-records"); });
+
+/* 記録 */
+function renderRecords() {
+  const body = $("recBody");
+  let h = "";
+  [5, 6].forEach(g => {
+    h += '<div class="card reccard"><h3>' + g + '年生</h3>';
+    const list = TEXTS.filter(t => t.grade === g);
+    if (!list.length) { h += '<div class="recrow"><span>これから増えます</span><span class="st"></span></div>'; }
+    list.forEach(t => {
+      const st = stats.texts[t.id];
+      h += '<div class="recrow"><span>' + rubify(t.title) + '</span><span class="st">' +
+        (st ? "自力でできた " + st.self + " / " + t.questions.length : "まだ読んでいません") + "</span></div>";
+    });
+    h += "</div>";
+  });
+  h += '<div class="card reccard"><h3>これまでの合計</h3>' +
+    '<div class="recrow"><span>自力でできた問題</span><span class="st">' + stats.totalSelf + " 問</span></div>" +
+    '<div class="recrow"><span>とっくんに残っている問題</span><span class="st">' + mistakes.length + " 問</span></div></div>";
+  body.innerHTML = h;
+}
+$("recordsEntry").addEventListener("click", () => { play("click"); renderRecords(); show("screen-records"); });
+$("recBack").addEventListener("click", () => { play("click"); show("screen-home"); renderHome(); });
+
+/* 設定（音のON/OFFだけ。ふりがなは辞書方式で常時オン） */
+function applySettings() {
+  for (const id of ["soundBtn", "soundBtn2"]) {
+    $(id).textContent = "音：" + (settings.sound ? "ON" : "OFF");
+    $(id).classList.toggle("off", !settings.sound);
+  }
+}
+$("soundBtn2").addEventListener("click", () => $("soundBtn").click());
+$("soundBtn").addEventListener("click", () => { settings.sound = !settings.sound; saveJSON(KEY.settings, settings); applySettings(); play("click"); });
+
+/* 起動 */
+applySettings();
+renderHome();
+</script>
+</body>
+</html>
