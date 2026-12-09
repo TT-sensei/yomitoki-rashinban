@@ -246,7 +246,12 @@
 </main>
 <footer>文章と問題は、すべてTT-senseiのオリジナルです。記録は、この端末の中にだけ保存されます。</footer>
 <script src="https://tt-sensei.github.io/edu-effects/js/edu-effects.js"></script>
-<script src="texts.js"></script>
+<script>const TEXTS = []; const FURI = {};</script>
+<script src="texts/kurabe-koen.js"></script>
+<script src="texts/kurabe-graph.js"></script>
+<script src="texts/kurabe-shinbun.js"></script>
+<script src="texts/kurabe-zanshoku.js"></script>
+<script src="texts/kurabe-monogatari.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -270,6 +275,18 @@ function play(id) {
 }
 
 /* ふりがな（辞書方式・常時オン。固定読み辞書・最長一致） */
+/* 画面の言葉（ガイド・説明・ホーム）のふりがな。文章の読みは各 texts/*.js にある */
+Object.assign(FURI, {
+  "判断": "はんだん", "資料": "しりょう", "比較": "ひかく", "違い": "ちがい",
+  "学習": "がくしゅう", "記録": "きろく", "自力": "じりき", "問題": "もんだい",
+  "間違": "まちが", "克服": "こくふく", "読む": "よむ", "見くらべ": "みくらべ",
+  "段落": "だんらく", "要約": "ようやく", "種類": "しゅるい", "目的": "もくてき",
+  "情報": "じょうほう", "確かさ": "たしかさ", "伝え": "つたえ", "書き手": "かきて",
+  "同じ": "おなじ", "出来事": "できごと", "一番": "いちばん", "言いたい": "いいたい",
+  "伝えたい": "つたえたい", "相手": "あいて", "主張": "しゅちょう", "裏付": "うらづ",
+  "教室": "きょうしつ", "先生": "せんせい", "学年": "がくねん", "国語": "こくご",
+  "算数": "さんすう", "超える": "こえる", "主人公": "しゅじんこう",
+});
 const FURI_RE = new RegExp(
   Object.keys(FURI).sort((a, b) => b.length - a.length)
     .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
