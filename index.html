@@ -511,7 +511,7 @@ function renderHome() {
       btn.type = "button";
       btn.className = "card tcard";
       btn.innerHTML = '<span class="kind ' + (KIND_CLASS[t.kind] || "kurabe") + '">' + t.kind + "</span>" +
-        "<h3>" + rubify(t.title) + '</h3><div class="meta">もんだいは ' + t.questions.length + "つ　" + t.grade + "年生" +
+        "<h3>" + rubify(t.title) + '</h3><div class="meta">もんだいは ' + t.questions.length + "つ" +
         (st ? '　<span class="done">自力でできた ' + st.self + " / " + t.questions.length + "</span>" : "") + "</div>";
       btn.addEventListener("click", () => { play("click"); openPlay(t); });
       g.appendChild(btn);
@@ -824,18 +824,13 @@ $("resultRecords").addEventListener("click", () => { play("click"); renderRecord
 /* 記録 */
 function renderRecords() {
   const body = $("recBody");
-  let h = "";
-  [5, 6].forEach(g => {
-    h += '<div class="card reccard"><h3>' + g + '年生</h3>';
-    const list = TEXTS.filter(t => t.grade === g);
-    if (!list.length) { h += '<div class="recrow"><span>これから増えます</span><span class="st"></span></div>'; }
-    list.forEach(t => {
-      const st = stats.texts[t.id];
-      h += '<div class="recrow"><span>' + rubify(t.title) + '</span><span class="st">' +
-        (st ? "自力でできた " + st.self + " / " + t.questions.length : "まだ読んでいません") + "</span></div>";
-    });
-    h += "</div>";
+  let h = '<div class="card reccard"><h3>読んだ文章</h3>';
+  TEXTS.forEach(t => {
+    const st = stats.texts[t.id];
+    h += '<div class="recrow"><span>' + rubify(t.title) + '</span><span class="st">' +
+      (st ? "自力でできた " + st.self + " / " + t.questions.length : "まだ読んでいません") + "</span></div>";
   });
+  h += "</div>";
   h += '<div class="card reccard"><h3>これまでの合計</h3>' +
     '<div class="recrow"><span>自力でできた問題</span><span class="st">' + stats.totalSelf + " 問</span></div>" +
     '<div class="recrow"><span>とっくんに残っている問題</span><span class="st">' + mistakes.length + " 問</span></div></div>";
