@@ -203,7 +203,7 @@
         </div>
         <div class="card qcard" id="introCard">
           <div class="qtext">まずは読んでみましょう</div>
-          <p class="introtext">AさんとBさん、2人の意見をくらべてみましょう。文章を読み終わったら、下のボタンを押してね。もんだいは、ここ（左側）に出ます。文章はそのまま動かないので、見ながら考えられます。</p>
+          <p class="introtext">2つの文章をくらべてみましょう。文章を読み終わったら、下のボタンを押してね。もんだいは、ここ（左側）に出ます。文章はそのまま動かないので、見ながら考えられます。</p>
           <button class="bigbtn" type="button" id="toQuiz">もんだいへ すすむ</button>
         </div>
         <div class="card qcard" id="qCard" style="display:none">
@@ -219,7 +219,7 @@
       </div>
       <div class="textscol">
         <div class="textsgrid" id="textsGrid"></div>
-        <div class="card textsnote">AさんとBさんの意見を、見くらべながら読もう。根拠になる文は、タップすると色がつくよ。</div>
+        <div class="card textsnote">2つの文章を見くらべながら読もう。根拠になる文は、タップすると色がつくよ。</div>
       </div>
     </div>
   </section>
@@ -258,7 +258,15 @@ const $ = id => document.getElementById(id);
 const KEY = { mistakes: "rashinban.mistakes.v1", stats: "rashinban.stats.v1", settings: "rashinban.settings.v1" };
 function loadJSON(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-let mistakes = loadJSON(KEY.mistakes, []);   // [{textId, qq}]
+let mistakes = loadJSON(KEY.mistakes, []);   // [{textId, qi}]
+/* とっくんの記録は「文章ID＋問題番号」で保存する（問題文で保存すると、文を直したときに残骸が残るため）。古い「問題文」形式の記録は、番号に直して引き継ぐ */
+mistakes = mistakes.map(m => {
+  if (m.qi !== undefined) return m;
+  const t = TEXTS.find(x => x.id === m.textId);
+  const qi = t ? t.questions.findIndex(q => plain(q.q) === m.qq) : -1;
+  return qi >= 0 ? { textId: m.textId, qi } : null;
+}).filter(Boolean);
+saveJSON(KEY.mistakes, mistakes);
 let stats = loadJSON(KEY.stats, { texts: {}, totalSelf: 0, totalDone: 0 });
 let settings = Object.assign({ sound: true }, loadJSON(KEY.settings, {}));
 
@@ -277,15 +285,40 @@ function play(id) {
 /* ふりがな（辞書方式・常時オン。固定読み辞書・最長一致） */
 /* 画面の言葉（ガイド・説明・ホーム）のふりがな。文章の読みは各 texts/*.js にある */
 Object.assign(FURI, {
-  "判断": "はんだん", "資料": "しりょう", "比較": "ひかく", "違い": "ちがい",
-  "学習": "がくしゅう", "記録": "きろく", "自力": "じりき", "問題": "もんだい",
-  "間違": "まちが", "克服": "こくふく", "読む": "よむ", "見くらべ": "みくらべ",
-  "段落": "だんらく", "要約": "ようやく", "種類": "しゅるい", "目的": "もくてき",
-  "情報": "じょうほう", "確かさ": "たしかさ", "伝え": "つたえ", "書き手": "かきて",
-  "同じ": "おなじ", "出来事": "できごと", "一番": "いちばん", "言いたい": "いいたい",
-  "伝えたい": "つたえたい", "相手": "あいて", "主張": "しゅちょう", "裏付": "うらづ",
-  "教室": "きょうしつ", "先生": "せんせい", "学年": "がくねん", "国語": "こくご",
-  "算数": "さんすう", "超える": "こえる", "主人公": "しゅじんこう",
+  "言いたい": "いいたい",
+  "確かさ": "たしかさ",
+  "主人公": "しゅじんこう",
+  "出来事": "できごと",
+  "書き手": "かきて",
+  "1人": "ひとり",
+  "違い": "ちがい",
+  "一番": "いちばん",
+  "学習": "がくしゅう",
+  "学年": "がくねん",
+  "間違": "まちが",
+  "記録": "きろく",
+  "教室": "きょうしつ",
+  "克服": "こくふく",
+  "国語": "こくご",
+  "算数": "さんすう",
+  "資料": "しりょう",
+  "自力": "じりき",
+  "主張": "しゅちょう",
+  "種類": "しゅるい",
+  "情報": "じょうほう",
+  "人数": "にんずう",
+  "先生": "せんせい",
+  "相手": "あいて",
+  "段落": "だんらく",
+  "判断": "はんだん",
+  "比較": "ひかく",
+  "目的": "もくてき",
+  "問題": "もんだい",
+  "予想": "よそう",
+  "要約": "ようやく",
+  "裏付": "うらづ",
+  "超": "こ",
+  "伝": "つた"
 });
 const FURI_RE = new RegExp(
   Object.keys(FURI).sort((a, b) => b.length - a.length)
@@ -309,7 +342,7 @@ function setGuide(face, line) {
   $("guideLine").textContent = line;
 }
 
-/* データ（試作1本。くらべ読み「公園の利用について」） */
+/* 文章データは texts/*.js（1本1ファイル）から読み込む。ここには置かない */
 const TYPE_LABEL = { choice: "えらぶ", evidence2: "根拠さがし" };
 
 let curText = null;
@@ -371,7 +404,7 @@ function openPlay(t) {
   $("introCard").style.display = "block";
   $("qCard").style.display = "none";
   $("feedback").classList.remove("show");
-  setGuide("normal", "まずは読んでみましょう。AさんとBさん、2人の意見をくらべてみよう。");
+  setGuide("normal", "まずは読んでみましょう。" + t.parts[0].label + "と" + t.parts[1].label + "をくらべてみよう。");
   show("screen-play");
 }
 $("playBack").addEventListener("click", () => { play("click"); session = null; show("screen-home"); renderHome(); });
@@ -391,7 +424,7 @@ function startTokkun() {
   mistakes.forEach(m => {
     const t = TEXTS.find(x => x.id === m.textId);
     if (!t) return;
-    const q = t.questions.find(x => plain(x.q) === m.qq);
+    const q = (m.qi !== undefined) ? t.questions[m.qi] : t.questions.find(x => plain(x.q) === m.qq);
     if (q) items.push({ text: t, q });
   });
   if (!items.length) { mistakes = []; saveJSON(KEY.mistakes, mistakes); renderHome(); return; }
@@ -428,6 +461,7 @@ function renderQuestion() {
   curItem = it;
   phase = "answer";
   pickedEvidence = new Set();
+  activeEvidenceSet = null;
   const t = it.text, q = it.q;
   renderTexts(t);
   $("qProg").textContent = "もんだい " + (session.idx + 1) + " / " + session.items.length;
@@ -440,7 +474,7 @@ function renderQuestion() {
     phase = "evidence2";
     document.querySelectorAll("#textsGrid .sent").forEach(sp => sp.addEventListener("click", onSentTap));
     document.querySelectorAll("#textsGrid .partcard").forEach(c => c.classList.add("evmode"));
-    setGuide("think", "根拠になる文を2つタップしてね。AさんとBさん、両方からさがしてね。");
+    setGuide("think", "根拠になる文を2つタップしてね。2つの文章、両方からさがしてね。");
   } else {
     setGuide("normal", "よく読んで、考えてみよう。");
     q.choices.forEach(c => {
@@ -456,15 +490,17 @@ function renderQuestion() {
   }
 }
 function markMistake(it) {
-  const key = plain(it.q.q);
-  if (!mistakes.some(m => m.textId === it.text.id && m.qq === key)) {
-    mistakes.push({ textId: it.text.id, qq: key });
+  const qi = it.text.questions.indexOf(it.q);
+  if (qi < 0) return;
+  if (!mistakes.some(m => m.textId === it.text.id && m.qi === qi)) {
+    mistakes.push({ textId: it.text.id, qi });
     saveJSON(KEY.mistakes, mistakes);
   }
 }
 function clearMistake(it) {
-  const key = plain(it.q.q);
-  mistakes = mistakes.filter(m => !(m.textId === it.text.id && m.qq === key));
+  const qi = it.text.questions.indexOf(it.q);
+  if (qi < 0) return;
+  mistakes = mistakes.filter(m => !(m.textId === it.text.id && m.qi === qi));
   saveJSON(KEY.mistakes, mistakes);
 }
 function finishQuestion(selfPowered) {
@@ -508,35 +544,48 @@ function pickChoice(btn, choice) {
     finishQuestion(false);
   }
 }
+/* 根拠さがし：正解の組み合わせが複数あるとき（evidenceAlt）、最初にタップした文が属する組み合わせにしぼる */
+let activeEvidenceSet = null;
+function evidenceSets(q) {
+  const sets = [q.evidence];
+  if (q.evidenceAlt) sets.push(q.evidenceAlt);
+  return sets;
+}
 function onSentTap(e) {
   if (phase !== "evidence2") return;
   const sp = e.currentTarget;
   const key = sp.dataset.part + ":" + sp.dataset.si;
   if (pickedEvidence.has(key)) return;
   const q = curItem.q;
-  const isEv = q.evidence.some(ev => ev.part === Number(sp.dataset.part) && ev.si === Number(sp.dataset.si));
-  if (isEv) {
-    play("correct");
-    sp.classList.add("right");
-    pickedEvidence.add(key);
-    if (pickedEvidence.size >= q.evidence.length) {
-      setGuide("happy", "その文だね。根拠が見つけられた！");
-      showFeedback(true);
-      finishQuestion(true);
-    } else {
-      setGuide("happy", "その文だね。あとひとつ、あるよ。");
-    }
-  } else {
-    play("wrong");
-    sp.classList.add("wrong");
-    q.evidence.forEach(ev => {
-      const right = document.querySelector('#textsGrid .sent[data-part="' + ev.part + '"][data-si="' + ev.si + '"]');
-      if (right) right.classList.add("right");
-    });
-    setGuide("think", "答えが書いてあるのは、色がついた文だよ。");
-    showFeedback(false);
-    finishQuestion(false);
+  const p = Number(sp.dataset.part), si = Number(sp.dataset.si);
+  const inSet = s => s.some(ev => ev.part === p && ev.si === si);
+  if (!activeEvidenceSet) {
+    const containing = evidenceSets(q).filter(inSet);
+    if (!containing.length) return wrongTap(sp, q.evidence);
+    activeEvidenceSet = containing[0];
   }
+  if (!inSet(activeEvidenceSet)) return wrongTap(sp, activeEvidenceSet);
+  play("correct");
+  sp.classList.add("right");
+  pickedEvidence.add(key);
+  if (pickedEvidence.size >= activeEvidenceSet.length) {
+    setGuide("happy", "その文だね。根拠が見つけられた！");
+    showFeedback(true);
+    finishQuestion(true);
+  } else {
+    setGuide("happy", "その文だね。あとひとつ、あるよ。");
+  }
+}
+function wrongTap(sp, set) {
+  play("wrong");
+  sp.classList.add("wrong");
+  set.forEach(ev => {
+    const right = document.querySelector('#textsGrid .sent[data-part="' + ev.part + '"][data-si="' + ev.si + '"]');
+    if (right) right.classList.add("right");
+  });
+  setGuide("think", "答えが書いてあるのは、色がついた文だよ。");
+  showFeedback(false);
+  finishQuestion(false);
 }
 $("fbNext").addEventListener("click", () => {
   play("click");
