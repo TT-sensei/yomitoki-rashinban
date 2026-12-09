@@ -113,7 +113,7 @@ def main():
                 id: t.id, title: t.title,
                 qs: t.questions.map(q => ({type: q.type, answer: q.answer, evidence: q.evidence, evidenceAlt: q.evidenceAlt || null}))
             }))""")
-            assert len(data) == 8, data
+            assert len(data) == 22, data
 
             # ---- くらべ読み5本すべて正解ルート ----
             for idx, t in enumerate(data[:5]):

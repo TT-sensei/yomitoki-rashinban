@@ -27,9 +27,12 @@ const files = {};
 for (const f of order) {
   const src = fs.readFileSync(f, 'utf8');
   const T = [], F = {};
-  new Function('TEXTS', 'FURI', src)(T, F);
-  files[f] = { src, furi: F };
+  const win = {};
+  new Function('TEXTS', 'FURI', 'window', src)(T, F, win);
+  const extra = Object.assign({}, win.FURI_EXTRA || {}, win.FURI_EXTRA2 || {});
+  files[f] = { src, furi: F, extra };
   Object.entries(F).forEach(([k, v]) => note(k, v, f));
+  Object.entries(extra).forEach(([k, v]) => note(k, v, f + '（追加辞書）'));
 }
 
 if (conflicts.length) {
@@ -41,7 +44,14 @@ if (conflicts.length) {
 // 各ファイルの FURI を「そのファイルで初めて出るキーだけ」に書き直す
 const defined = new Set(Object.keys(uiFuri));
 for (const f of order) {
-  const { src, furi } = files[f];
+  const { src, furi, extra } = files[f];
+  if (Object.keys(extra).length) {
+    // 追加辞書（window.FURI_EXTRA*）は区切りコメント付きのまま残す。書き換えない。
+    // 同読みの重複は実害なし（Object.assign で同じ値が上書きされるだけ）。衝突は上で検出済み。
+    for (const k of Object.keys(extra)) defined.add(k);
+    console.log(`${f}: 追加辞書 ${Object.keys(extra).length}件（そのまま）`);
+    continue;
+  }
   const keep = {};
   for (const [k, v] of Object.entries(furi)) {
     if (!defined.has(k)) keep[k] = v;

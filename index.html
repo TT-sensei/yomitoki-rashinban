@@ -46,7 +46,6 @@
   .kind.kurabe { background: #dbe9f7; color: #2e5a88; }
   .kind.shurui { background: #ddefe6; color: #2e7a5a; }
   .kind.yoyaku { background: #fdf0d8; color: #9a6b1a; }
-  .kind.kangaekaku { background: #f3e4ef; color: #8a4a7a; }
   .kind.soon { background: #eef0f1; color: #7a97a5; }
   .modesec { margin-bottom: 14px; }
   .modesec h2 { font-size: 19px; color: #2e5a88; margin-bottom: 4px; }
@@ -55,7 +54,7 @@
   .tcard .meta { font-size: 13px; color: #7a97a5; font-weight: 700; }
   .tcard .done { color: #2e5a88; font-weight: 800; }
   .tcard:disabled { cursor: default; opacity: .75; }
-  .entries { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .entries { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .entry { padding: 14px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; border: 2px solid transparent; font-family: inherit; text-align: left; width: 100%; background: #fff; border-radius: 18px; box-shadow: 0 2px 10px rgba(90,70,30,.07); }
   .entry:hover { border-color: #9fc4d4; }
   .entry b { font-size: 18px; display: block; margin-bottom: 3px; }
@@ -143,25 +142,6 @@
   .textsgrid.single .partcard { max-width: 560px; margin: 0 auto; width: 100%; }
   /* 段落の見出し（ようやくえらび）。縦書きの文章の右側に1列で出す */
   .vtext p.paralabel { font-size: 13px; font-weight: 800; color: #7a97a5; margin: 0 0 0 10px; }
-  /* ---------- 書く問題・学びノート ---------- */
-  .writebox { display: none; }
-  .writebox.show { display: block; overflow: auto; min-height: 0; }
-  .writebox textarea { width: 100%; min-height: 130px; font-size: 16px; line-height: 1.7; font-family: inherit; color: #33505e; padding: 10px 12px; border: 2px solid #d8e6e2; border-radius: 13px; resize: vertical; background: #fff; }
-  .writebox .hint { font-size: 13.5px; color: #7a97a5; font-weight: 700; margin: 8px 0 12px; line-height: 1.6; }
-  .writebox .wbtn { display: block; margin: 0 auto; }
-  .checkrow { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px dashed #e3d9c4; font-size: 15px; font-weight: 700; line-height: 1.5; }
-  .checkrow span { flex: 1; }
-  .checkbtn { min-width: 46px; min-height: 46px; border-radius: 50%; border: 2px solid #d8e6e2; background: #fff; font-size: 19px; font-weight: 800; cursor: pointer; font-family: inherit; color: #33505e; }
-  .checkbtn.on { border-color: #2e9e62; background: #e9f9ef; color: #2e9e62; }
-  .checkbtn.on.tri { border-color: #e8a13a; background: #fff6e6; color: #b87a1a; }
-  .notecard { padding: 18px 22px; margin-bottom: 12px; }
-  .notecard h3 { font-size: 18px; color: #2e5a88; margin-bottom: 4px; }
-  .notecard .ndate { font-size: 13px; color: #7a97a5; font-weight: 700; margin-bottom: 10px; }
-  .notetext { font-size: 16px; line-height: 1.8; background: #fffdf8; border: 2px solid #f0e3cb; border-radius: 13px; padding: 12px 14px; margin-bottom: 10px; white-space: pre-wrap; }
-  .notecheck { font-size: 14px; font-weight: 700; color: #33505e; padding: 3px 0; }
-  .notecheck b { color: #2e9e62; }
-  .notecheck b.tri { color: #b87a1a; }
-  .notedel { background: none; border: none; color: #d96a5a; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; padding: 4px 0; }
   /* ---------- 結果・記録 ---------- */
   .resultcard { padding: 30px; text-align: center; }
   .resultcard img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: #eef3f6; }
@@ -204,7 +184,7 @@
       <img src="assets/hero.webp" alt="考えを交流する2人組">
       <div>
         <h2>文章をよく読んで、自分で考えよう</h2>
-        <p>2つの文章をくらべたり、文章の種類や目的に気をつけたり、一番よい要約をえらんだり、自分の考えを書いたり。答えの根拠になる文を本文からタップで示しながら、読む力を一段上に引き上げていきましょう。</p>
+        <p>2つの文章をくらべたり、文章の種類や目的に気をつけたり、一番よい要約をえらんだり。答えの根拠になる文を本文からタップで示しながら、読む力を一段上に引き上げていきましょう。</p>
       </div>
     </div>
     <div id="textGrid"></div>
@@ -216,10 +196,6 @@
       <button class="entry" type="button" id="recordsEntry">
         <span><b>学習の記録</b><small>読んだ文と、自力でできた問題</small></span>
         <span class="arrow">→</span>
-      </button>
-      <button class="entry" type="button" id="notesEntry">
-        <span><b>学びノート</b><small>書いた考えを、見返す</small></span>
-        <span class="num" id="notesCount">0</span>
       </button>
     </div>
   </section>
@@ -247,13 +223,6 @@
           <div class="qhead"><span class="qprog" id="qProg"></span><span class="qtype" id="qType"></span></div>
           <div class="qtext" id="qText"></div>
           <div class="choices" id="qChoices"></div>
-          <div class="writebox" id="writeBox">
-            <textarea id="writeText" placeholder="ここに書きましょう"></textarea>
-            <p class="hint" id="writeHint"></p>
-            <div id="checkList" style="display:none"></div>
-            <button class="bigbtn wbtn" type="button" id="writeGo">チェックへ</button>
-            <button class="bigbtn wbtn" type="button" id="writeDone" style="display:none">おわる</button>
-          </div>
           <div class="feedback" id="feedback">
             <div class="res" id="fbRes"></div>
             <div class="exp" id="fbExp"></div>
@@ -287,12 +256,6 @@
     <button class="backbtn" type="button" id="recBack">← もどる</button>
     <div id="recBody"></div>
   </section>
-
-  <!-- 学びノート -->
-  <section class="screen" id="screen-notes">
-    <button class="backbtn" type="button" id="notesBack">← もどる</button>
-    <div id="notesBody"></div>
-  </section>
 </main>
 <footer>文章と問題は、すべてTT-senseiのオリジナルです。記録は、この端末の中にだけ保存されます。</footer>
 <script src="https://tt-sensei.github.io/edu-effects/js/edu-effects.js"></script>
@@ -304,7 +267,6 @@
 <script src="texts/kurabe-monogatari.js"></script>
 <script src="texts/shurui-annai.js"></script>
 <script src="texts/yoyaku-mitsubachi.js"></script>
-<script src="texts/kangaekaku-dokusho.js"></script>
 <script src="texts/furi-extra.js"></script>
 <script src="texts/furi-extra-2.js"></script>
 <script src="texts/g6-01-asadoku.js"></script>
@@ -325,7 +287,7 @@
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = { mistakes: "rashinban.mistakes.v1", stats: "rashinban.stats.v1", settings: "rashinban.settings.v1", notes: "rashinban.notes.v1" };
+const KEY = { mistakes: "rashinban.mistakes.v1", stats: "rashinban.stats.v1", settings: "rashinban.settings.v1" };
 function loadJSON(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 let mistakes = loadJSON(KEY.mistakes, []);   // [{textId, qi}]
@@ -339,7 +301,6 @@ mistakes = mistakes.map(m => {
 saveJSON(KEY.mistakes, mistakes);
 let stats = loadJSON(KEY.stats, { texts: {}, totalSelf: 0, totalDone: 0 });
 let settings = Object.assign({ sound: true }, loadJSON(KEY.settings, {}));
-let notes = loadJSON(KEY.notes, []);   // [{textId, title, text, checks, checkTexts, date}] 書いた考え（学びノート）
 
 /* 音（sounds-recipe-。読み込めなくても学習は続ける） */
 let soundMod = null, audioCtx = null;
@@ -427,21 +388,19 @@ function setGuide(face, line) {
 }
 
 /* 文章データは texts/*.js（1本1ファイル）から読み込む。ここには置かない */
-const TYPE_LABEL = { choice: "えらぶ", evidence2: "根拠さがし", write: "かいてみよう" };
-/* 4つのモード（ホームの表示順）。kind は文章データの kind と同じ文字列 */
+const TYPE_LABEL = { choice: "えらぶ", evidence2: "根拠さがし" };
+/* 3つのモード（ホームの表示順）。kind は文章データの kind と同じ文字列 */
 const MODES = [
   { kind: "くらべ読み", desc: "2つの文章をくらべて、共通点と根拠をさがす" },
   { kind: "しゅるい・もくてき", desc: "文章の種類と目的に気をつけて読む" },
-  { kind: "ようやくえらび", desc: "段落の要約から、全体の一番よい要約をえらぶ" },
-  { kind: "かんがえをかく", desc: "読んだことを根拠に、自分の考えを書く" }
+  { kind: "ようやくえらび", desc: "段落の要約から、全体の一番よい要約をえらぶ" }
 ];
-const KIND_CLASS = { "くらべ読み": "kurabe", "しゅるい・もくてき": "shurui", "ようやくえらび": "yoyaku", "かんがえをかく": "kangaekaku" };
+const KIND_CLASS = { "くらべ読み": "kurabe", "しゅるい・もくてき": "shurui", "ようやくえらび": "yoyaku" };
 /* 解く画面の下のひとこと（モードごと） */
 const TEXTS_NOTE = {
   "くらべ読み": "2つの文章を見くらべながら読もう。根拠になる文は、タップすると色がつくよ。",
   "しゅるい・もくてき": "文章の種類と目的に気をつけて読もう。",
-  "ようやくえらび": "段落ごとに、何が書いてあるかをつかもう。",
-  "かんがえをかく": "読んだことを根拠に、自分の考えを書こう。"
+  "ようやくえらび": "段落ごとに、何が書いてあるかをつかもう。"
 };
 
 let curText = null;
@@ -520,7 +479,6 @@ function renderHome() {
     grid.appendChild(sec);
   });
   $("tokkunCount").textContent = mistakes.length;
-  $("notesCount").textContent = notes.length;
 }
 
 /* 読む・解く画面（文章は固定、左にもんだいが出る） */
@@ -604,20 +562,7 @@ function renderQuestion() {
   $("feedback").classList.remove("show");
   const ch = $("qChoices");
   ch.innerHTML = "";
-  $("writeBox").classList.remove("show");
-  if (q.type === "write") {
-    phase = "write";
-    $("qChoices").style.display = "none";
-    $("writeBox").classList.add("show");
-    $("writeText").value = "";
-    $("writeText").disabled = false;
-    $("writeHint").innerHTML = rubify(q.hint || "");
-    $("checkList").style.display = "none";
-    $("checkList").innerHTML = "";
-    $("writeGo").style.display = "block";
-    $("writeDone").style.display = "none";
-    setGuide("think", "読んだことを思い出して、自分の考えを書いてみよう。");
-  } else if (q.type === "evidence2") {
+  if (q.type === "evidence2") {
     $("qChoices").style.display = "";
     phase = "evidence2";
     document.querySelectorAll("#textsGrid .sent").forEach(sp => sp.addEventListener("click", onSentTap));
@@ -693,54 +638,6 @@ function pickChoice(btn, choice) {
     finishQuestion(false);
   }
 }
-/* 書く問題：書く → 自分でチェック（○△）→ 学びノートに残す。アプリは判定しない */
-let writeChecks = [];
-$("writeGo").addEventListener("click", () => {
-  const v = $("writeText").value.trim();
-  if (!v) { setGuide("think", "まず、考えを書いてみよう。"); return; }
-  play("decide");
-  const q = curItem.q;
-  writeChecks = (q.checks || []).map(() => null);
-  const cl = $("checkList");
-  cl.innerHTML = "";
-  (q.checks || []).forEach((c, i) => {
-    const row = document.createElement("div");
-    row.className = "checkrow";
-    row.innerHTML = "<span>" + rubify(c) + "</span>";
-    [["○", ""], ["△", "tri"]].forEach(([mark, cls]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "checkbtn" + (cls ? " " + cls : "");
-      b.textContent = mark;
-      b.addEventListener("click", () => {
-        play("click");
-        writeChecks[i] = mark;
-        row.querySelectorAll(".checkbtn").forEach(x => x.classList.remove("on"));
-        b.classList.add("on");
-      });
-      row.appendChild(b);
-    });
-    cl.appendChild(row);
-  });
-  cl.style.display = "block";
-  $("writeText").disabled = true;
-  $("writeGo").style.display = "none";
-  $("writeDone").style.display = "block";
-  setGuide("normal", "書けたね。チェックを全部つけたら、「おわる」を押してね。");
-});
-$("writeDone").addEventListener("click", () => {
-  if (writeChecks.some(v => v === null)) { setGuide("think", "チェックを全部つけよう。○でも△でもいいよ。"); return; }
-  play("correct");
-  notes.push({
-    textId: curItem.text.id, title: curItem.text.title,
-    text: $("writeText").value.trim(), checks: writeChecks.slice(),
-    checkTexts: (curItem.q.checks || []).slice(), date: Date.now()
-  });
-  saveJSON(KEY.notes, notes);
-  setGuide("happy", "書けたね。学びノートに残したよ。");
-  showFeedback(true);
-  finishQuestion(true);
-});
 /* 根拠さがし：正解の組み合わせが複数あるとき（evidenceAlt）、最初にタップした文が属する組み合わせにしぼる */
 let activeEvidenceSet = null;
 function evidenceSets(q) {
@@ -803,16 +700,10 @@ function finishSession() {
     stats.totalDone += total;
     saveJSON(KEY.stats, stats);
   }
-  const t0 = session.textId ? TEXTS.find(x => x.id === session.textId) : null;
-  if (t0 && t0.kind === "かんがえをかく" && session.mode === "normal") {
-    $("resultScore").textContent = "書いた考え：1つ";
-    $("resultMsg").textContent = "書けましたね。書いた考えは学びノートに残しました。あとで見返してみましょう。";
-  } else {
-    $("resultScore").textContent = "自力でできた問題：" + session.self + " / " + total;
-    $("resultMsg").textContent = session.mode === "tokkun"
-      ? (mistakes.length ? "とっくん、おつかれさま。まちがいは あと " + mistakes.length + " つ残っています。" : "とっくん完了！まちがえた問題を、ぜんぶ克服しました。")
-      : (session.self === total ? "全部、自力でできました。すごい！" : "おつかれさま。まちがえた問題は「とっくん」で、もう一度たしかめられます。");
-  }
+  $("resultScore").textContent = "自力でできた問題：" + session.self + " / " + total;
+  $("resultMsg").textContent = session.mode === "tokkun"
+    ? (mistakes.length ? "とっくん、おつかれさま。まちがいは あと " + mistakes.length + " つ残っています。" : "とっくん完了！まちがえた問題を、ぜんぶ克服しました。")
+    : (session.self === total ? "全部、自力でできました。すごい！" : "おつかれさま。まちがえた問題は「とっくん」で、もう一度たしかめられます。");
   show("screen-result");
   play("clear");
   try { if (window.EduEffects) EduEffects.confetti(document.body, 60); } catch (e) { }
@@ -838,41 +729,6 @@ function renderRecords() {
 }
 $("recordsEntry").addEventListener("click", () => { play("click"); renderRecords(); show("screen-records"); });
 $("recBack").addEventListener("click", () => { play("click"); show("screen-home"); renderHome(); });
-
-/* 学びノート */
-function renderNotes() {
-  const body = $("notesBody");
-  if (!notes.length) { body.innerHTML = '<div class="card empty">まだ何も書いていません。「かんがえをかく」で書いた考えが、ここに残ります。</div>'; return; }
-  body.innerHTML = "";
-  notes.slice().reverse().forEach((n, ri) => {
-    const idx = notes.length - 1 - ri;
-    const card = document.createElement("div");
-    card.className = "card notecard";
-    let h = "<h3>" + rubify(n.title) + "</h3><div class=\"ndate\">" +
-      new Date(n.date).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }) + "</div>" +
-      '<div class="notetext">' + esc(n.text) + "</div>";
-    (n.checkTexts || []).forEach((c, i) => {
-      const mark = (n.checks || [])[i] || "";
-      h += '<div class="notecheck">' + rubify(c) + '　<b class="' + (mark === "△" ? "tri" : "") + '">' + mark + "</b></div>";
-    });
-    card.innerHTML = h;
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "notedel";
-    del.textContent = "この考えを けす";
-    del.addEventListener("click", () => {
-      play("click");
-      notes.splice(idx, 1);
-      saveJSON(KEY.notes, notes);
-      renderNotes();
-      renderHome();
-    });
-    card.appendChild(del);
-    body.appendChild(card);
-  });
-}
-$("notesEntry").addEventListener("click", () => { play("click"); renderNotes(); show("screen-notes"); });
-$("notesBack").addEventListener("click", () => { play("click"); show("screen-home"); renderHome(); });
 
 /* 設定（音のON/OFFだけ。ふりがなは辞書方式で常時オン） */
 function applySettings() {

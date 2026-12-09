@@ -1,4 +1,4 @@
-// 縦中横（tcy）の単体チェック：実際の FURI（5本の文章＋画面の言葉）で R() を動かし、
+// 縦中横（tcy）の単体チェック：実際の FURI（22本の文章＋画面の言葉）で R() を動かし、
 // 数字・英字の扱いが正しいことを確かめる。
 // 使い方: cd ~/workspace/yomitoki-rashinban && node test/check_tcy.js
 const fs = require('fs');
@@ -6,16 +6,21 @@ const path = require('path');
 
 const TEXTS = [];
 const FURI = {};
+const EXTRA = {};
 const html0 = fs.readFileSync('index.html', 'utf8');
 const order = [...html0.matchAll(/<script src="(texts\/[^"]+\.js)"><\/script>/g)].map(m => m[1]);
+const win = {};
 for (const f of order) {
   const src = fs.readFileSync(f, 'utf8');
-  new Function('TEXTS', 'FURI', src)(TEXTS, FURI);
+  new Function('TEXTS', 'FURI', 'window', src)(TEXTS, FURI, win);
+  Object.assign(EXTRA, win.FURI_EXTRA || {}, win.FURI_EXTRA2 || {});
 }
+if (win.RASHINBAN_TEXTS) TEXTS.push(...win.RASHINBAN_TEXTS);
 // index.html の画面の言葉の FURI（Object.assign(FURI, {...}) のブロック）と R() を抜き出す
 const html = fs.readFileSync('index.html', 'utf8');
 const uiBlock = html.match(/Object\.assign\(FURI, \{[\s\S]*?\n\}\);/)[0];
 new Function('FURI', uiBlock)(FURI);
+Object.assign(FURI, EXTRA);   // index.html の merge 行と同じ順番（UIのあと）
 const rDef = html.match(/const RUBY_TCY_RE[\s\S]*?\n\}/)[0];
 eval(rDef);
 
