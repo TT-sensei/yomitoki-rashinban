@@ -13,6 +13,9 @@
     background: #fdf6ec; color: #33505e; overflow-x: hidden;
   }
   ruby rt { font-size: .5em; color: #7a97a5; font-weight: 600; }
+  /* 縦中横（1〜2桁の数字・英字を1マスに横向きで収める）と3桁以上の数字（1桁ずつ縦に並べる） */
+  .tcy { -webkit-text-combine: horizontal; text-combine-upright: all; }
+  .upright-num { text-orientation: upright; }
   header {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 10px 22px; background: #fffdf8; border-bottom: 2px solid #f0e3cb;
@@ -320,10 +323,20 @@ Object.assign(FURI, {
   "超": "こ",
   "伝": "つた"
 });
-const FURI_RE = new RegExp(
-  Object.keys(FURI).sort((a, b) => b.length - a.length)
-    .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
-function R(s) { return String(s).replace(FURI_RE, m => "<ruby>" + m + "<rt>" + FURI[m] + "</rt></ruby>"); }
+/* ふりがな＋縦中横：ふりがなの言葉を先に（最長一致）、数字・英字は縦中横に。
+   3桁以上の数字は縦中横にせず upright-num（1桁ずつ縦に並べる）。
+   順番が大事：\d{1,2} を先にすると「100」が「10」+「0」に割れるため、\d{3,} を先に書く。 */
+const RUBY_TCY_RE = new RegExp(
+  "(" + Object.keys(FURI).sort((a, b) => b.length - a.length)
+    .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")"
+  + "|(\\d{3,})|([A-Za-z]\\d|\\d{1,2}|[A-Za-z])", "g");
+function R(s) {
+  return String(s).replace(RUBY_TCY_RE, (m, furi, longNum, shortTok) => {
+    if (furi) return "<ruby>" + furi + "<rt>" + FURI[furi] + "</rt></ruby>";
+    if (longNum) return "<span class=\"upright-num\">" + longNum + "</span>";
+    return "<span class=\"tcy\">" + shortTok + "</span>";
+  });
+}
 function plain(s) { return String(s); }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function rubify(s) { return R(esc(s)); }
