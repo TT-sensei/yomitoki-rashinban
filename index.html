@@ -296,7 +296,7 @@
 </main>
 <footer>文章と問題は、すべてTT-senseiのオリジナルです。記録は、この端末の中にだけ保存されます。</footer>
 <script src="https://tt-sensei.github.io/edu-effects/js/edu-effects.js"></script>
-<script>const TEXTS = []; const FURI = {};</script>
+<script>const TEXTS = window.RASHINBAN_TEXTS = []; const FURI = {};</script>
 <script src="texts/kurabe-koen.js"></script>
 <script src="texts/kurabe-graph.js"></script>
 <script src="texts/kurabe-shinbun.js"></script>
@@ -305,6 +305,23 @@
 <script src="texts/shurui-annai.js"></script>
 <script src="texts/yoyaku-mitsubachi.js"></script>
 <script src="texts/kangaekaku-dokusho.js"></script>
+<script src="texts/furi-extra.js"></script>
+<script src="texts/furi-extra-2.js"></script>
+<script src="texts/g6-01-asadoku.js"></script>
+<script src="texts/g6-02-shoutengai.js"></script>
+<script src="texts/g6-03-shukudai.js"></script>
+<script src="texts/g6-04-hougen.js"></script>
+<script src="texts/g6-05-gomi.js"></script>
+<script src="texts/g6-06-kaerimichi.js"></script>
+<script src="texts/g6-07-matsuri.js"></script>
+<script src="texts/g6-08-denshi.js"></script>
+<script src="texts/g6-09-joho.js"></script>
+<script src="texts/g6-10-ai.js"></script>
+<script src="texts/g6-11-medaka.js"></script>
+<script src="texts/g6-12-pool.js"></script>
+<script src="texts/g6-13-kotowaza.js"></script>
+<script src="texts/g6-14-anketo.js"></script>
+<script src="texts/g6-15-piano.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -375,6 +392,8 @@ Object.assign(FURI, {
   "伝": "つた",
   "第": "だい"
 });
+/* 追加辞書（texts/furi-extra.js・furi-extra-2.js。上の<script>で先に読む） */
+Object.assign(FURI, window.FURI_EXTRA || {}, window.FURI_EXTRA2 || {});
 /* ふりがな＋縦中横：ふりがなの言葉を先に（最長一致）、数字・英字は縦中横に。
    3桁以上の数字は縦中横にせず upright-num（1桁ずつ縦に並べる）。
    順番が大事：\d{1,2} を先にすると「100」が「10」+「0」に割れるため、\d{3,} を先に書く。 */
@@ -726,7 +745,11 @@ $("writeDone").addEventListener("click", () => {
 let activeEvidenceSet = null;
 function evidenceSets(q) {
   const sets = [q.evidence];
-  if (q.evidenceAlt) sets.push(q.evidenceAlt);
+  if (q.evidenceAlt) {
+    // 旧形式：1組だけの平らな配列 / 新形式：複数組の入れ子配列（g6-04以降）、どちらにも対応
+    if (Array.isArray(q.evidenceAlt[0])) sets.push(...q.evidenceAlt);
+    else sets.push(q.evidenceAlt);
+  }
   return sets;
 }
 function onSentTap(e) {
