@@ -50,6 +50,7 @@
     {
       type: "evidence2",
       q: "Q1の答えの根拠になる、ゆきの行動や持ち物の文を、物語（ア）から2つタップしてね。",
+      guide: "根拠になる文を2つタップしてね。アの文からさがしてね。",
       evidence: [{ part: 0, si: 1 }, { part: 0, si: 2 }],
       evidenceAlt: [
         [{ part: 0, si: 1 }, { part: 0, si: 3 }],

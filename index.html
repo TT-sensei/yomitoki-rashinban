@@ -567,7 +567,7 @@ function renderQuestion() {
     phase = "evidence2";
     document.querySelectorAll("#textsGrid .sent").forEach(sp => sp.addEventListener("click", onSentTap));
     document.querySelectorAll("#textsGrid .partcard").forEach(c => c.classList.add("evmode"));
-    setGuide("think", "根拠になる文を2つタップしてね。2つの文章、両方からさがしてね。");
+    setGuide("think", q.guide || "根拠になる文を2つタップしてね。2つの文章、両方からさがしてね。");
   } else {
     $("qChoices").style.display = "";
     setGuide("normal", "よく読んで、考えてみよう。");
