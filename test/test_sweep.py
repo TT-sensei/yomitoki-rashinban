@@ -92,6 +92,7 @@ def main():
             def open_text(idx):
                 page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
                 page.wait_for_timeout(900)
+                page.locator('.modecard[data-kind="くらべ読み"]').evaluate("el => el.click()")
                 page.locator(".tcard").nth(idx).evaluate("el => el.click()")
                 page.wait_for_timeout(500)
                 page.locator("#toQuiz").evaluate("el => el.click()")
@@ -208,6 +209,7 @@ def main():
             p2.route("**/tt-sensei.github.io/**", route_handler)
             p2.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
             p2.wait_for_timeout(900)
+            p2.locator('.modecard[data-kind="くらべ読み"]').evaluate("el => el.click()")
             p2.locator(".tcard").first.evaluate("el => el.click()")
             p2.wait_for_timeout(500)
             p2.locator("#toQuiz").evaluate("el => el.click()")

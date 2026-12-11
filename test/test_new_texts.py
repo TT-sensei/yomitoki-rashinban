@@ -2,7 +2,7 @@
 - ぜんぶの文章を、正解ルートで最後まで通す（問題数は文章ごとに数える）
 - 1問まちがえて「とっくん」に入ること
 - 4つの画面サイズ（1366x768 / 1180x820 / 1024x768 / スマホ390）で、問題文・選択肢・本文が見切れていないこと
-使い方: ~/workspace/.venv-shot/bin/python test/test_new_texts.py
+使い方: ~/workspace/.venv-shot/bin/python test/test_new_texts.py   （サイズを1つだけ: SZ=0 python test/test_new_texts.py）
 """
 import json, os, subprocess, sys, time, signal
 from pathlib import Path
@@ -11,7 +11,9 @@ PORT = 8936
 from playwright.sync_api import sync_playwright
 CHROME = os.path.expanduser("~/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome")
 MODES = ("しゅるい・もくてき", "ようやくえらび")
-SIZES = [(1366, 768), (1180, 820), (1024, 768), (390, 844)]
+ALL_SIZES = [(1366, 768), (1180, 820), (1024, 768), (390, 844)]
+# 全部を通すと10分ほどかかる。SZ=0〜3 を付けると、そのサイズだけ（1つ約2分）。
+SIZES = [ALL_SIZES[int(os.environ["SZ"])]] if os.environ.get("SZ") else ALL_SIZES
 
 CLIP_JS = """() => {
   const out = [];
@@ -42,10 +44,12 @@ def main():
                 page.route("**/tt-sensei.github.io/**", lambda r: r.abort())
                 page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
                 page.wait_for_timeout(900)
-                texts = page.evaluate("() => TEXTS.filter(t => %s.includes(t.kind)).map(t => ({id: t.id, title: t.title, n: t.questions.length}))" % json.dumps(MODES, ensure_ascii=False))
+                texts = page.evaluate("() => TEXTS.filter(t => %s.includes(t.kind)).map(t => ({id: t.id, title: t.title, n: t.questions.length, kind: t.kind}))" % json.dumps(MODES, ensure_ascii=False))
                 for t in texts:
                     page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
                     page.wait_for_timeout(500)
+                    page.locator(f'.modecard[data-kind="{t["kind"]}"]').evaluate("el => el.click()")
+                    page.wait_for_timeout(400)
                     page.evaluate("(id) => { const i = TEXTS.findIndex(x => x.id === id); const plain = el => { const x = el.cloneNode(true); x.querySelectorAll('rt').forEach(r => r.remove()); return x.textContent; }; const c = [...document.querySelectorAll('.tcard')].find(c => plain(c.querySelector('h3')).trim() === TEXTS[i].title); c.click(); }", t["id"])
                     page.wait_for_timeout(250)
                     page.locator("#toQuiz").evaluate("el => el.click()")

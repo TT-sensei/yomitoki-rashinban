@@ -50,6 +50,20 @@
   .modesec { margin-bottom: 14px; }
   .modesec h2 { font-size: 19px; color: #2e5a88; margin-bottom: 4px; }
   .modesec p { font-size: 13.5px; color: #7a97a5; font-weight: 700; margin-bottom: 10px; line-height: 1.6; }
+  /* 今日の一文：その日の1本を、ホームの一番上に大きく出す */
+  .todaycard { display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer; padding: 16px 20px; margin-bottom: 14px; border: 2px solid #f0d48a; background: #fff8e6; }
+  .todaycard:hover { border-color: #e8a13a; }
+  .todaylabel { display: inline-block; font-size: 13px; font-weight: 800; color: #9a6b1a; background: #fdf0d8; border-radius: 999px; padding: 3px 12px; margin-bottom: 8px; }
+  .todaycard h3 { font-size: 21px; color: #33505e; margin-bottom: 5px; }
+  .todaycard .meta { font-size: 13.5px; color: #7a97a5; font-weight: 700; }
+  .todaycard .go, .modecard .go { float: right; color: #2e5a88; font-weight: 800; }
+  /* モードの大きなカード：ホームの入り口は3つだけ */
+  .modegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .modecard { padding: 18px 18px 16px; cursor: pointer; border: 2px solid transparent; text-align: left; font-family: inherit; width: 100%; }
+  .modecard:hover { border-color: #9fc4d4; }
+  .modecard h2 { font-size: 22px; color: #2e5a88; margin-bottom: 6px; }
+  .modecard p { font-size: 14px; color: #33505e; font-weight: 700; line-height: 1.6; margin-bottom: 10px; }
+  .modecard .meta { font-size: 13.5px; color: #7a97a5; font-weight: 700; }
   .tcard h3 { font-size: 18.5px; color: #33505e; margin-bottom: 5px; }
   .tcard .meta { font-size: 13px; color: #7a97a5; font-weight: 700; }
   .tcard .done { color: #2e5a88; font-weight: 800; }
@@ -159,6 +173,7 @@
   @media (min-width: 901px) { .playgrid { height: calc(100vh - 64px); align-items: stretch; } }
   @media (max-width: 900px) {
     .tgrid { grid-template-columns: 1fr 1fr; }
+    .modegrid { grid-template-columns: 1fr; }
     .entries { grid-template-columns: 1fr; }
     .playgrid { grid-template-columns: 1fr; }
     .textsgrid { grid-template-columns: 1fr; }
@@ -198,6 +213,13 @@
         <span class="arrow">→</span>
       </button>
     </div>
+  </section>
+
+  <!-- モードの一覧（大きなカードから入る） -->
+  <section class="screen" id="screen-mode">
+    <button class="backbtn" type="button" id="modeBack">← もどる</button>
+    <div class="modesec"><h2 id="modeTitle"></h2><p id="modeDesc"></p></div>
+    <div class="tgrid" id="modeGrid"></div>
   </section>
 
   <!-- 読む・解く画面（文章は動かさず、左にもんだいが出る） -->
@@ -274,6 +296,12 @@
 <script src="texts/shurui-tegami.js"></script>
 <script src="texts/shurui-kokoku.js"></script>
 <script src="texts/shurui-hokoku.js"></script>
+<script src="texts/shurui-kansobun.js"></script>
+<script src="texts/shurui-monogatari2.js"></script>
+<script src="texts/shurui-monogatari3.js"></script>
+<script src="texts/shurui-nikki.js"></script>
+<script src="texts/shurui-shokai.js"></script>
+<script src="texts/shurui-tejun.js"></script>
 <script src="texts/yoyaku-dangomushi.js"></script>
 <script src="texts/yoyaku-kaaten.js"></script>
 <script src="texts/yoyaku-tenji.js"></script>
@@ -281,6 +309,12 @@
 <script src="texts/yoyaku-pet.js"></script>
 <script src="texts/yoyaku-shokuhin.js"></script>
 <script src="texts/yoyaku-universal.js"></script>
+<script src="texts/yoyaku-gurando.js"></script>
+<script src="texts/yoyaku-hotaru.js"></script>
+<script src="texts/yoyaku-jishin.js"></script>
+<script src="texts/yoyaku-sekigae.js"></script>
+<script src="texts/yoyaku-tokei.js"></script>
+<script src="texts/yoyaku-yuki.js"></script>
 <script src="texts/furi-extra.js"></script>
 <script src="texts/furi-extra-2.js"></script>
 <script src="texts/g6-01-asadoku.js"></script>
@@ -466,34 +500,66 @@ function renderTexts(t) {
   $("textsGrid").innerHTML = partsHTML(t);
 }
 
-/* ホーム：モードごとに区切って、ぜんぶ見せる */
+/* 今日の一文：日付を種にして、ぜんぶの文章から1本をえらぶ（1日じゅう同じ） */
+function todayPick() {
+  const d = new Date();
+  const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const x = (seed * 9301 + 49297) % 233280;
+  return TEXTS[Math.floor(x / 233280 * TEXTS.length)];
+}
+
+/* ホーム：今日の一文と、モードの大きなカードだけ見せる */
 function renderHome() {
   const grid = $("textGrid");
   grid.innerHTML = "";
+  const t = todayPick();
+  const d = new Date();
+  const today = document.createElement("button");
+  today.type = "button";
+  today.className = "card todaycard";
+  today.innerHTML = '<span class="todaylabel">今日の一文　' + (d.getMonth() + 1) + "月" + d.getDate() + "日</span>" +
+    '<span class="kind ' + (KIND_CLASS[t.kind] || "kurabe") + '">' + t.kind + "</span>" +
+    "<h3>" + rubify(t.title) + '</h3><div class="meta">' + (t.form || "") + "　もんだいは " + t.questions.length + 'つ<span class="go">読んでみる →</span></div>';
+  today.addEventListener("click", () => { play("click"); openPlay(t); });
+  grid.appendChild(today);
+  const mg = document.createElement("div");
+  mg.className = "modegrid";
   MODES.forEach(m => {
-    const list = TEXTS.filter(t => t.kind === m.kind);
-    const sec = document.createElement("div");
-    sec.className = "modesec";
-    sec.innerHTML = "<h2>" + m.kind + "</h2><p>" + m.desc + "</p>" +
-      (list.length ? "" : '<div class="card coming">これから増えます</div>');
-    const g = document.createElement("div");
-    g.className = "tgrid";
-    list.forEach(t => {
-      const st = stats.texts[t.id];
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "card tcard";
-      btn.innerHTML = '<span class="kind ' + (KIND_CLASS[t.kind] || "kurabe") + '">' + t.kind + "</span>" +
-        "<h3>" + rubify(t.title) + '</h3><div class="meta">もんだいは ' + t.questions.length + "つ" +
-        (st ? '　<span class="done">自力でできた ' + st.self + " / " + t.questions.length + "</span>" : "") + "</div>";
-      btn.addEventListener("click", () => { play("click"); openPlay(t); });
-      g.appendChild(btn);
-    });
-    sec.appendChild(g);
-    grid.appendChild(sec);
+    const list = TEXTS.filter(x => x.kind === m.kind);
+    const read = list.filter(x => stats.texts[x.id]).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card modecard";
+    btn.dataset.kind = m.kind;
+    btn.innerHTML = "<h2>" + m.kind + "</h2><p>" + m.desc + '</p><div class="meta">' + list.length + "本" +
+      (read ? "　よんだ " + read + "本" : "") + '<span class="go">一覧へ →</span></div>';
+    btn.addEventListener("click", () => { play("click"); renderMode(m); });
+    mg.appendChild(btn);
   });
+  grid.appendChild(mg);
   $("tokkunCount").textContent = mistakes.length;
 }
+
+/* モードの一覧画面：そのモードの文章カードを並べる */
+function renderMode(m) {
+  $("modeTitle").textContent = m.kind;
+  $("modeDesc").textContent = m.desc;
+  const g = $("modeGrid");
+  g.innerHTML = "";
+  TEXTS.filter(t => t.kind === m.kind).forEach(t => {
+    const st = stats.texts[t.id];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card tcard";
+    btn.innerHTML = '<span class="kind ' + (KIND_CLASS[t.kind] || "kurabe") + '">' + t.kind + "</span>" +
+      "<h3>" + rubify(t.title) + '</h3><div class="meta">もんだいは ' + t.questions.length + "つ" +
+      (st ? '　<span class="done">自力でできた ' + st.self + " / " + t.questions.length + "</span>" : "") + "</div>";
+    btn.addEventListener("click", () => { play("click"); openPlay(t); });
+    g.appendChild(btn);
+  });
+  show("screen-mode");
+}
+$("modeBack").addEventListener("click", () => { play("click"); show("screen-home"); renderHome(); });
 
 /* 読む・解く画面（文章は固定、左にもんだいが出る） */
 function openPlay(t) {

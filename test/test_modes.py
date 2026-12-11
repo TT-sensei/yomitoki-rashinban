@@ -1,5 +1,5 @@
 """読み解き羅針盤 残り2モードのテスト。
-- ホーム：3モードの区切り表示、文章は22本
+- ホーム：モードの大きなカード3つ＋今日の一文、文章は48本
 - しゅるい・もくてき：1文表示（single列）、Q1〜Q3正解ルート
 - ようやくえらび：段落見出し（第1段落・第2段落）、Q1〜Q3正解ルート
 - スマホ幅390で問いが表示される
@@ -74,44 +74,45 @@ def main():
                     msg: document.getElementById('resultMsg')?.textContent,
                 })""")
 
-            def open_text(idx):
+            def open_text(kind, idx):
                 page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
                 page.wait_for_timeout(900)
+                page.locator(f'.modecard[data-kind="{kind}"]').evaluate("el => el.click()")
+                page.wait_for_timeout(400)
                 page.locator(".tcard").nth(idx).evaluate("el => el.click()")
                 page.wait_for_timeout(500)
-                page.locator("#toQuiz").evaluate("el => el.click()")
-                page.wait_for_timeout(400)
 
             def next_q():
                 page.locator("#fbNext").evaluate("el => el.click()")
                 page.wait_for_timeout(450)
 
-            # ---- ホーム：3モード・22本 ----
+            # ---- ホーム：モードの大きなカード3つ＋今日の一文・48本 ----
             page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
             page.wait_for_timeout(900)
             home = page.evaluate("""() => ({
-                modes: [...document.querySelectorAll('.modesec h2')].map(e => e.textContent),
-                cards: document.querySelectorAll('.tcard').length,
-                kinds: [...document.querySelectorAll('.tcard .kind')].map(e => e.textContent),
+                modes: [...document.querySelectorAll('.modecard h2')].map(e => e.textContent),
+                today: !!document.querySelector('.todaycard'),
+                todayTitle: document.querySelector('.todaycard h3')?.textContent,
+                n: TEXTS.length,
+                counts: [...document.querySelectorAll('.modecard .meta')].map(e => e.textContent),
             })""")
             assert home["modes"] == ["くらべ読み", "しゅるい・もくてき", "ようやくえらび"], home
-            assert home["cards"] == 22, home
-            results["home 3 modes, 22 texts"] = "OK"
+            assert home["today"] and home["todayTitle"], home
+            assert home["n"] == 48, home
+            assert "20本" in home["counts"][0] and "14本" in home["counts"][1] and "14本" in home["counts"][2], home
+            results["home 3 mode cards + today, 48 texts"] = "OK"
             page.screenshot(path=str(SHOTS / "25-home-3modes.png"))
 
             data = page.evaluate("""() => TEXTS.map(t => ({
                 id: t.id, kind: t.kind,
                 qs: t.questions.map(q => ({type: q.type, answer: q.answer}))
             }))""")
-            assert [d["id"] for d in data] == ["kurabe-koen", "kurabe-graph", "kurabe-shinbun", "kurabe-zanshoku", "kurabe-monogatari", "shurui-annai", "yoyaku-mitsubachi", "g6-asadoku", "g6-shoutengai", "g6-shukudai", "g6-hougen", "g6-gomi", "g6-kaerimichi", "g6-matsuri", "g6-denshi", "g6-joho", "g6-ai", "g6-medaka", "g6-pool", "g6-kotowaza", "g6-anketo", "g6-piano"], data
+            assert [d["id"] for d in data] == ["kurabe-koen", "kurabe-graph", "kurabe-shinbun", "kurabe-zanshoku", "kurabe-monogatari", "shurui-annai", "yoyaku-mitsubachi", "shurui-shinbun", "shurui-setsumei", "shurui-iken", "shurui-monogatari", "shurui-tegami", "shurui-kokoku", "shurui-hokoku", "shurui-kansobun", "shurui-monogatari2", "shurui-monogatari3", "shurui-nikki", "shurui-shokai", "shurui-tejun", "yoyaku-dangomushi", "yoyaku-kaaten", "yoyaku-tenji", "yoyaku-mori", "yoyaku-pet", "yoyaku-shokuhin", "yoyaku-universal", "yoyaku-gurando", "yoyaku-hotaru", "yoyaku-jishin", "yoyaku-sekigae", "yoyaku-tokei", "yoyaku-yuki", "g6-asadoku", "g6-shoutengai", "g6-shukudai", "g6-hougen", "g6-gomi", "g6-kaerimichi", "g6-matsuri", "g6-denshi", "g6-joho", "g6-ai", "g6-medaka", "g6-pool", "g6-kotowaza", "g6-anketo", "g6-piano"], data
 
-            # ---- しゅるい・もくてき：1文表示でQ1〜Q3 ----
-            page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
-            page.wait_for_timeout(900)
-            page.locator(".tcard").nth(20).evaluate("el => el.click()")
-            page.wait_for_timeout(500)
+            # ---- しゅるい・もくてき：1文表示でQ1〜Q6 ----
+            open_text("しゅるい・もくてき", 0)
             st = state()
-            assert "図書館の利用案内を読んでみよう" in (st["guide"] or ""), st
+            assert "みどり図書館のことを読んでみよう" in (st["guide"] or ""), st
             page.locator("#toQuiz").evaluate("el => el.click()")
             page.wait_for_timeout(400)
             st = state()
@@ -119,7 +120,7 @@ def main():
             assert single == "textsgrid single", single
             assert page.locator(".partcard").count() == 1
             page.screenshot(path=str(SHOTS / "26-shurui-q1.png"))
-            for qi in range(3):
+            for qi in range(6):
                 click_choice(data[5]["qs"][qi]["answer"])
                 page.wait_for_timeout(350)
                 st = state()
@@ -132,7 +133,9 @@ def main():
             page.evaluate("localStorage.clear()")
 
             # ---- ようやくえらび：段落見出しでQ1〜Q3 ----
-            open_text(21)
+            open_text("ようやくえらび", 0)
+            page.locator("#toQuiz").evaluate("el => el.click()")
+            page.wait_for_timeout(400)
             labels = page.evaluate("() => [...document.querySelectorAll('.paralabel')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('rt').forEach(r => r.remove()); return c.textContent.trim(); })")
             assert labels == ["第1段落", "第2段落"], labels
             page.screenshot(path=str(SHOTS / "27-yoyaku-q1.png"))
@@ -155,7 +158,9 @@ def main():
             p2.route("**/tt-sensei.github.io/**", route_handler)
             p2.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
             p2.wait_for_timeout(900)
-            p2.locator(".tcard").nth(20).evaluate("el => el.click()")
+            p2.locator('.modecard[data-kind="しゅるい・もくてき"]').evaluate("el => el.click()")
+            p2.wait_for_timeout(400)
+            p2.locator(".tcard").first.evaluate("el => el.click()")
             p2.wait_for_timeout(500)
             p2.locator("#toQuiz").evaluate("el => el.click()")
             p2.wait_for_timeout(500)
